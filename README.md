@@ -10,11 +10,13 @@ Aplicación web para CineConecta que integra la base relacional de cuentas, perf
 
 | Integrante | Frente |
 |---|---|
-| Alejandro ___ | 1. Oracle y concurrencia |
-| Jhon ___ | 2. MongoDB |
+| Fredy Alejandro Cifuentes | 1. Oracle y concurrencia |
+| Jhon Edwin Escudero | 2. MongoDB |
 | ___ | 3. Aplicación e integración |
 | ___ | 4. Informes |
-| Juan Soriano | 5. Optimización y entrega |
+| Juan David Soriano Ortiz | 5. Optimización y entrega |
+
+Otros integrantes: Harold Steven Arias Rendon y Stevan Andrade Becerra (TODO: asignar frentes 3 y 4).
 
 ## Qué va en cada base
 
@@ -26,7 +28,7 @@ Aplicación web para CineConecta que integra la base relacional de cuentas, perf
 | | `playback_progress`: progreso actual ("Continuar viendo") |
 | | `admin_users`: administradores, independientes de las cuentas de clientes |
 
-Las referencias entre las dos bases son los ids numéricos de Oracle (`account_id`, `profile_id`, `subscription_id`, `plan_id`) guardados en los documentos de MongoDB. La justificación completa está en `doc/CineConecta - Modelo de datos NoSQL (MongoDB).pdf`.
+Las referencias entre las dos bases son los ids numéricos de Oracle (`account_id`, `profile_id`, `subscription_id`, `plan_id`) guardados en los documentos de MongoDB. Cada operación escribe en un solo motor: la contratación se resuelve completa en Oracle y la actividad de visualización en MongoDB; la otra base solo se consulta para verificar. Si una base no responde, se rechazan las operaciones que dependen de ella. La justificación completa está en `doc/CineConecta - Modelo de datos NoSQL (MongoDB).pdf`.
 
 ## Estructura del repositorio
 
@@ -63,7 +65,7 @@ src/
 ## Requisitos
 
 - Acceso a Oracle ESTUD con el usuario asignado en el curso.
-- MongoDB (local) o un clúster en MongoDB Atlas, y `mongosh`.
+- MongoDB 5.0 o superior (local o Atlas) y `mongosh`.
 - SQL Developer o SQL*Plus.
 - TODO frente 3: lenguaje y versión de la aplicación.
 
