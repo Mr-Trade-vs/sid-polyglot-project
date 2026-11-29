@@ -50,6 +50,7 @@ src/
     profile_procedure.sql
     permissions.sql
     seed_data.sql
+    migrations/                      cambios de esquema para instalaciones existentes
     tests/                          pruebas de validación, concurrencia y rollback
     optimization/                   carga de volumen, consulta antes/después, índices
   mongo/
@@ -170,6 +171,8 @@ WHERE object_name IN ('CONTRACT_SUBSCRIPTION', 'CREATE_PROFILE', 'SET_PROFILE_AC
 
 Los tres deben quedar `VALID`. Después de `seed_data.sql`, deben aparecer los planes y las cuentas de prueba. **Ejecuta `seed_data.sql` una sola vez en un esquema limpio**: si se ejecuta de nuevo, las restricciones únicas pueden rechazar los datos duplicados. Si ya lo ejecutaste y tienes dudas, verifica los datos antes de volver a correrlo.
 
+`constraints.sql` limita `max_age_rating` a `0`, `7`, `12`, `15` o `18`. Si ya tenías el esquema creado con una versión anterior de ese archivo, ejecuta una vez `src/sql/migrations/001_profile_age_rating_allowed_values.sql` con el mismo usuario. La migración comprueba los datos existentes antes de reemplazar la restricción.
+
 ### 4. Crea las colecciones, índices y catálogo de MongoDB
 
 Desde PowerShell en la raíz del repositorio, ejecuta primero los validadores y después los índices. Si `mongosh` está en el `PATH`:
@@ -203,7 +206,7 @@ mongosh "mongodb://localhost:27017/cineconecta" --file "src/mongo/verify.js"
 
 Con el ZIP, antepone `& $mongoShell` a cada comando. La verificación debe terminar con `Validación y unicidad verificadas.`. Si usas Compass en lugar de `mongosh`, el seed admite definir `globalThis.CINECONECTA_TEST_ADMIN_HASH` en la consola integrada; `process.env` no está disponible allí.
 
-Los ids de actividad de ejemplo de `seed.js` son provisionales; al probar perfiles propios, usa la actividad generada desde la aplicación. El catálogo de ejemplo sí queda disponible para la búsqueda.
+`seed.js` usa upsert con ids estables: puedes volver a ejecutarlo después de actualizarlo para cargar los nuevos títulos; los documentos existentes no se duplican. La carga incluye 27 contenidos de prueba: 13 películas, 7 series con episodios y 7 documentales, con variedad de géneros, años, idiomas y clasificaciones para probar los filtros. Los ids de actividad de ejemplo son provisionales; al probar perfiles propios, usa la actividad generada desde la aplicación.
 
 ### 5. Inicia la aplicación
 

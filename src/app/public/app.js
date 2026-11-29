@@ -363,16 +363,20 @@ $("#profile-select").addEventListener("change", () => {
 });
 $("#profile-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const values = Object.fromEntries(new FormData(event.currentTarget));
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const values = Object.fromEntries(new FormData(form));
   values.max_age_rating = Number(values.max_age_rating);
+  submitButton.disabled = true;
   try {
     await api("/api/client/profiles", { method: "POST", body: JSON.stringify(values) });
-    event.currentTarget.reset();
+    form.reset();
     const result = await api("/api/client/profiles");
     state.profiles = result.profiles;
     renderProfiles();
     showNotice("Perfil creado en Oracle.");
   } catch (error) { showNotice(error.message, true); }
+  finally { submitButton.disabled = false; }
 });
 $("#subscribe").addEventListener("click", () => subscribe(true));
 $("#decline-payment").addEventListener("click", () => subscribe(false));

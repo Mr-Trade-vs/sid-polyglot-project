@@ -17,7 +17,7 @@ ALTER TABLE plans
 
 ALTER TABLE profiles
     ADD CONSTRAINT ck_profiles_age_rating
-        CHECK (max_age_rating BETWEEN 0 AND 18);
+        CHECK (max_age_rating IN (0, 7, 12, 15, 18));
 
 ALTER TABLE profiles
     ADD CONSTRAINT ck_profiles_active

@@ -46,8 +46,88 @@
         directors: ["Tomás Alonso"], topics: ["Música tradicional"]
     };
 
+    const publicationDate = (daysAgo) => new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000);
+    const extraMovies = [
+        { id: "1001", title: "Mapa de ceniza", year: 2025, age: 12, duration: 5940, genres: ["Drama", "Misterio"], countries: ["CO"], audio: ["es"], subtitles: ["en", "es"], director: "Lucía Pardo" },
+        { id: "1002", title: "Las luces de abril", year: 2026, age: 7, duration: 5520, genres: ["Romance", "Comedia"], countries: ["CO", "MX"], audio: ["es"], subtitles: ["en"], director: "Nicolás Vera" },
+        { id: "1003", title: "Frecuencia fantasma", year: 2024, age: 15, duration: 6660, genres: ["Ciencia ficción", "Suspenso"], countries: ["CO"], audio: ["es", "en"], subtitles: ["es", "fr"], director: "Marina Sol" },
+        { id: "1004", title: "La casa del viento", year: 2026, age: 0, duration: 4980, genres: ["Familia", "Aventura"], countries: ["CO"], audio: ["es"], subtitles: ["en", "pt"], director: "Samuel Ríos" },
+        { id: "1005", title: "Aguas profundas", year: 2023, age: 18, duration: 7200, genres: ["Thriller", "Misterio"], countries: ["CO", "AR"], audio: ["es"], subtitles: ["en"], director: "Elena Cruz" },
+        { id: "1006", title: "Un verano prestado", year: 2025, age: 12, duration: 5400, genres: ["Comedia", "Drama"], countries: ["CO"], audio: ["es", "pt"], subtitles: ["en"], director: "Tomás León" },
+        { id: "1007", title: "El último faro", year: 2026, age: 7, duration: 5700, genres: ["Aventura", "Familia"], countries: ["CO", "ES"], audio: ["es"], subtitles: ["en", "fr"], director: "Andrea Gil" },
+        { id: "1008", title: "Cartas a ninguna parte", year: 2022, age: 15, duration: 6180, genres: ["Drama", "Romance"], countries: ["CO"], audio: ["es"], subtitles: ["en"], director: "Julián Mora" },
+        { id: "1009", title: "Código Quetzal", year: 2024, age: 12, duration: 6360, genres: ["Acción", "Aventura"], countries: ["CO", "MX"], audio: ["es", "en"], subtitles: ["es"], director: "Paula Navas" },
+        { id: "1010", title: "Jardín de papel", year: 2021, age: 0, duration: 4620, genres: ["Animación", "Familia"], countries: ["CO"], audio: ["es"], subtitles: ["en", "it"], director: "Felipe Luna" },
+        { id: "1011", title: "Noche de luciérnagas", year: 2025, age: 15, duration: 6060, genres: ["Fantasía", "Drama"], countries: ["CO", "CL"], audio: ["es"], subtitles: ["en", "pt"], director: "Sara Beltrán" },
+        { id: "1012", title: "La ruta del cacao", year: 2020, age: 7, duration: 5100, genres: ["Historia", "Aventura"], countries: ["CO"], audio: ["es", "fr"], subtitles: ["en"], director: "Mateo Roldán" }
+    ].map((item, index) => {
+        const publishedAt = publicationDate(4 + index * 7);
+        return {
+            ...common,
+            _id: oid(item.id), type: "movie", title: item.title,
+            synopsis: `Película ficticia de ${item.genres.join(" y ").toLowerCase()} para probar el catálogo.`,
+            release_year: NumberInt(item.year), genres: item.genres,
+            production_countries: item.countries, audio_languages: item.audio,
+            subtitle_languages: item.subtitles, age_rating: NumberInt(item.age),
+            duration_sec: NumberInt(item.duration), directors: [item.director],
+            cast: [{ name: `Reparto de ${item.title}`, character: "Protagonista" }],
+            cover_url: `https://example.org/covers/${item.id}.jpg`,
+            created_at: publishedAt, updated_at: publishedAt, published_at: publishedAt
+        };
+    });
+
+    const extraSeries = [
+        { id: "1021", episodeId: "2021", title: "Estación Boreal", year: 2026, age: 12, genres: ["Ciencia ficción", "Drama"], audio: ["es", "en"], subtitles: ["es", "fr"], director: "Inés Vega" },
+        { id: "1022", episodeId: "2022", title: "Barrio de leyendas", year: 2025, age: 7, genres: ["Comedia", "Familia"], audio: ["es"], subtitles: ["en", "pt"], director: "David Solano" },
+        { id: "1023", episodeId: "2023", title: "Turno de noche", year: 2024, age: 15, genres: ["Thriller", "Drama"], audio: ["es"], subtitles: ["en"], director: "Camila Reyes" },
+        { id: "1024", episodeId: "2024", title: "Pequeños exploradores", year: 2026, age: 0, genres: ["Aventura", "Animación"], audio: ["es", "pt"], subtitles: ["en"], director: "Óscar Peña" },
+        { id: "1025", episodeId: "2025", title: "La última entrevista", year: 2023, age: 18, genres: ["Misterio", "Suspenso"], audio: ["es", "en"], subtitles: ["es"], director: "Laura Mesa" },
+        { id: "1026", episodeId: "2026", title: "Cocina de origen", year: 2025, age: 7, genres: ["Cultura", "Familia"], audio: ["es", "fr"], subtitles: ["en", "es"], director: "Santiago Ruiz" }
+    ].map((item, index) => {
+        const publishedAt = publicationDate(8 + index * 11);
+        return {
+            ...common,
+            _id: oid(item.id), type: "series", title: item.title,
+            synopsis: `Serie ficticia de ${item.genres.join(" y ").toLowerCase()} para probar catálogo y episodios.`,
+            release_year: NumberInt(item.year), genres: item.genres,
+            production_countries: ["CO"], audio_languages: item.audio,
+            subtitle_languages: item.subtitles, age_rating: NumberInt(item.age),
+            seasons: [{
+                number: NumberInt(1), description: "Temporada de prueba",
+                episodes: [
+                    { episode_id: oid(item.episodeId), number: NumberInt(1), title: "Primer capítulo", synopsis: "Inicio de la historia.", duration_sec: NumberInt(2700) },
+                    { episode_id: oid(String(Number(item.episodeId) + 100)), number: NumberInt(2), title: "Nuevas pistas", synopsis: "La historia continúa.", duration_sec: NumberInt(2820) }
+                ]
+            }],
+            cover_url: `https://example.org/covers/${item.id}.jpg`,
+            created_at: publishedAt, updated_at: publishedAt, published_at: publishedAt
+        };
+    });
+
+    const extraDocumentaries = [
+        { id: "1031", title: "Semillas del mañana", year: 2026, age: 0, duration: 4680, genres: ["Naturaleza", "Ciencia"], topics: ["Agricultura", "Biodiversidad"], audio: ["es"], subtitles: ["en", "pt"], director: "Daniela Campo" },
+        { id: "1032", title: "El ritmo de la montaña", year: 2025, age: 7, duration: 5160, genres: ["Música", "Cultura"], topics: ["Música", "Comunidades"], audio: ["es", "pt"], subtitles: ["en"], director: "Rafael Pinto" },
+        { id: "1033", title: "Océanos invisibles", year: 2024, age: 0, duration: 4920, genres: ["Naturaleza", "Ciencia"], topics: ["Océanos", "Conservación"], audio: ["en"], subtitles: ["es", "fr"], director: "Valentina Mar" },
+        { id: "1034", title: "Voces de la frontera", year: 2026, age: 12, duration: 5340, genres: ["Historia", "Cultura"], topics: ["Migración", "Memoria"], audio: ["es"], subtitles: ["en", "pt"], director: "Miguel Ríos" },
+        { id: "1035", title: "El juego de todos", year: 2023, age: 7, duration: 4800, genres: ["Deporte", "Historia"], topics: ["Fútbol", "Identidad"], audio: ["es", "en"], subtitles: ["es"], director: "Clara Torres" },
+        { id: "1036", title: "Sabores de casa", year: 2022, age: 0, duration: 4500, genres: ["Cocina", "Cultura"], topics: ["Cocina", "Tradición"], audio: ["es", "it"], subtitles: ["en", "fr"], director: "Emilio Pardo" }
+    ].map((item, index) => {
+        const publishedAt = publicationDate(12 + index * 13);
+        return {
+            ...common,
+            _id: oid(item.id), type: "documentary", title: item.title,
+            synopsis: `Documental ficticio sobre ${item.topics.join(" y ").toLowerCase()}.`,
+            release_year: NumberInt(item.year), genres: item.genres,
+            production_countries: ["CO"], audio_languages: item.audio,
+            subtitle_languages: item.subtitles, age_rating: NumberInt(item.age),
+            duration_sec: NumberInt(item.duration), directors: [item.director], topics: item.topics,
+            cover_url: `https://example.org/covers/${item.id}.jpg`,
+            created_at: publishedAt, updated_at: publishedAt, published_at: publishedAt
+        };
+    });
+
     const fixtures = {
-        contents: [movie, series, documentary],
+        contents: [movie, series, documentary, ...extraMovies, ...extraSeries, ...extraDocumentaries],
         my_list_items: [],
         playback_sessions: [],
         playback_progress: [],
