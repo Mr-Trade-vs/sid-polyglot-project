@@ -14,7 +14,9 @@ BEGIN
     p_profile_id := NULL;
     SELECT account_id INTO v_account FROM accounts
     WHERE account_id = p_account_id FOR UPDATE;
-    v_now := CAST(SYS_EXTRACT_UTC(SYSTIMESTAMP) AS TIMESTAMP);
+    SELECT CAST(SYS_EXTRACT_UTC(SYSTIMESTAMP) AS TIMESTAMP)
+    INTO v_now
+    FROM dual;
     SELECT MAX(pl.max_profiles) INTO v_max FROM subscriptions s
     JOIN plans pl ON pl.plan_id = s.plan_id
     WHERE s.account_id = p_account_id AND s.starts_at <= v_now AND v_now < s.ends_at;
@@ -49,7 +51,9 @@ BEGIN
         RAISE_APPLICATION_ERROR(-20007, 'Estado invalido');
     END IF;
     IF p_active = '1' AND v_old = '0' THEN
-        v_now := CAST(SYS_EXTRACT_UTC(SYSTIMESTAMP) AS TIMESTAMP);
+        SELECT CAST(SYS_EXTRACT_UTC(SYSTIMESTAMP) AS TIMESTAMP)
+        INTO v_now
+        FROM dual;
         SELECT MAX(pl.max_profiles) INTO v_max FROM subscriptions s JOIN plans pl ON pl.plan_id = s.plan_id
         WHERE s.account_id = p_account_id AND s.starts_at <= v_now AND v_now < s.ends_at;
         IF v_max IS NULL THEN RAISE_APPLICATION_ERROR(-20005, 'Sin suscripcion vigente'); END IF;

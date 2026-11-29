@@ -1,8 +1,11 @@
 (() => {
     // Supply a hash for a test password in the format expected by the backend.
-    const adminHash = process.env.CINECONECTA_TEST_ADMIN_HASH;
+    // The standalone mongosh exposes process.env; Compass' embedded shell does not.
+    const adminHash = (typeof process !== "undefined"
+        ? process.env?.CINECONECTA_TEST_ADMIN_HASH
+        : undefined) || globalThis.CINECONECTA_TEST_ADMIN_HASH;
     if (!adminHash || !/^\$(argon2id\$|2[aby]\$)/.test(adminHash)) {
-        throw new Error("Define CINECONECTA_TEST_ADMIN_HASH con un hash Argon2id o bcrypt de prueba.");
+        throw new Error("Define CINECONECTA_TEST_ADMIN_HASH (variable de entorno o globalThis en Compass) con un hash Argon2id o bcrypt de prueba.");
     }
 
     // Provisional Oracle IDs. Align these two records with the relational seed.

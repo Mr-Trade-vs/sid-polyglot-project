@@ -3,7 +3,7 @@
 DECLARE
     v_basic NUMBER; v_standard NUMBER; v_premium NUMBER;
     v_account NUMBER; v_sub NUMBER; v_profile NUMBER;
-    v_now TIMESTAMP := CAST(SYS_EXTRACT_UTC(SYSTIMESTAMP) AS TIMESTAMP);
+    v_now TIMESTAMP;
     PROCEDURE add_account(p_email VARCHAR2, p_name VARCHAR2) IS
     BEGIN
         INSERT INTO accounts(full_name,email,password_hash,created_at)
@@ -19,6 +19,10 @@ DECLARE
         SELECT v_sub,v_now-NUMTODSINTERVAL(p_days,'DAY'),price,p_ref FROM plans WHERE plan_id=p_plan;
     END;
 BEGIN
+    SELECT CAST(SYS_EXTRACT_UTC(SYSTIMESTAMP) AS TIMESTAMP)
+    INTO v_now
+    FROM dual;
+
     INSERT INTO plans(name,price,max_profiles) VALUES('Basico',15000,1) RETURNING plan_id INTO v_basic;
     INSERT INTO plans(name,price,max_profiles) VALUES('Estandar',25000,3) RETURNING plan_id INTO v_standard;
     INSERT INTO plans(name,price,max_profiles) VALUES('Premium',40000,5) RETURNING plan_id INTO v_premium;
@@ -44,3 +48,13 @@ END;
 /
 SELECT a.email,p.profile_id,p.name FROM accounts a LEFT JOIN profiles p ON p.account_id=a.account_id WHERE a.email LIKE '%@example.test' ORDER BY a.email,p.profile_id;
 SELECT a.email,s.subscription_id,s.plan_id,s.starts_at,s.ends_at FROM accounts a JOIN subscriptions s ON s.account_id=a.account_id WHERE a.email LIKE '%@example.test' ORDER BY a.email,s.starts_at;
+
+SELECT object_name, status
+FROM user_objects
+WHERE object_type = 'PROCEDURE'
+  AND object_name IN (
+    'CONTRACT_SUBSCRIPTION',
+    'CREATE_PROFILE',
+    'SET_PROFILE_ACTIVE'
+  )
+  ;

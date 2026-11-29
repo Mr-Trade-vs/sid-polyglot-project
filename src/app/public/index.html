@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101624">
+  <title>CineConecta</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CineConecta inicio"><span class="brand-mark">C</span><span>CineConecta</span></a>
+    <div class="top-actions"><span id="health" class="health pending">Comprobando bases…</span><span id="identity" class="identity"></span><button id="logout" class="button button-quiet hidden" type="button">Cerrar sesión</button></div>
+  </header>
+
+  <main class="shell">
+    <section id="auth-view" class="auth-layout">
+      <div class="hero">
+        <p class="eyebrow">TU ESPACIO DE ENTRETENIMIENTO</p>
+        <h1>Historias para<br><span>cada perfil.</span></h1>
+        <p>Explora el catálogo, guarda tus favoritos y retoma una reproducción donde la dejaste.</p>
+        <div class="hero-pills"><span>Catálogo MongoDB</span><span>Cuenta Oracle</span><span>Demo académica</span></div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="tabs" role="tablist"><button class="tab active" data-auth-tab="login" type="button">Iniciar sesión</button><button class="tab" data-auth-tab="register" type="button">Crear cuenta</button></div>
+        <form id="login-form" class="form-stack">
+          <label>Correo<input name="email" type="email" autocomplete="email" required placeholder="tu-correo@example.test"></label>
+          <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button button-primary" type="submit">Entrar</button>
+        </form>
+        <form id="register-form" class="form-stack hidden">
+          <label>Nombre<input name="full_name" autocomplete="name" maxlength="150" required placeholder="Nombre para la cuenta"></label>
+          <label>Correo de prueba<input name="email" type="email" autocomplete="email" required placeholder="demo@example.test"></label>
+          <label>Contraseña<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required placeholder="Al menos 10 caracteres"></label>
+          <button class="button button-primary" type="submit">Crear cuenta y entrar</button>
+        </form>
+        <p class="muted small">Para probar, puedes registrar una cuenta con un correo ficticio. La cuenta se guarda en tu Oracle académico.</p>
+      </div>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <div id="notice" class="notice hidden" role="status"></div>
+      <section class="welcome-row">
+        <div><p class="eyebrow">CINECONECTA · DEMO</p><h1>Tu espacio</h1><p class="muted">Contrata un plan, elige un perfil y descubre qué ver.</p></div>
+        <div class="profile-picker"><label for="profile-select">Perfil activo</label><select id="profile-select"><option value="">Crea o selecciona un perfil</option></select></div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel panel-wide">
+          <div class="section-heading"><div><p class="eyebrow">ORACLE</p><h2>Plan y suscripción</h2></div><button id="refresh-account" class="button button-quiet" type="button">Actualizar</button></div>
+          <div class="inline-controls"><label class="grow">Plan<select id="plan-select"><option value="">Cargando planes…</option></select></label><button id="subscribe" class="button button-primary" type="button">Contratar con pago aprobado</button><button id="decline-payment" class="button button-quiet" type="button">Simular rechazo</button></div>
+          <div id="subscription-list" class="chip-list muted">Inicia sesión para consultar.</div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading"><div><p class="eyebrow">ORACLE</p><h2>Perfiles</h2></div></div>
+          <form id="profile-form" class="inline-controls">
+            <label class="grow">Nombre<input name="name" maxlength="60" required placeholder="Ej. Familiar"></label>
+            <label>Clasificación<select name="max_age_rating"><option value="0">0+</option><option value="7">7+</option><option value="12">12+</option><option value="15">15+</option><option value="18" selected>18+</option></select></label>
+            <button class="button button-primary" type="submit">Crear</button>
+          </form>
+          <div id="profiles" class="stack-list muted">No hay perfiles cargados.</div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-heading"><div><p class="eyebrow">MONGODB · CONTENIDOS PUBLICADOS</p><h2>Explorar catálogo</h2></div></div>
+          <form id="search-form" class="search-controls">
+            <label class="search-text">Buscar<input name="q" placeholder="Título, por ejemplo: río"></label>
+            <label>Tipo<select name="type"><option value="">Todos</option><option value="movie">Película</option><option value="series">Serie</option><option value="documentary">Documental</option></select></label>
+            <label>Género<input name="genre" placeholder="Drama"></label>
+            <label>Año<input name="year" type="number" min="1888" max="2100" placeholder="2026"></label>
+            <label>Idioma<input name="language" maxlength="5" placeholder="es / en"></label>
+            <button class="button button-primary" type="submit">Buscar</button>
+          </form>
+          <div id="catalog" class="card-grid empty-state">Selecciona un perfil activo para cargar el catálogo.</div>
+          <div id="catalog-pagination" class="pagination"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading"><div><p class="eyebrow">POR PERFIL</p><h2>Mi lista</h2></div><button id="refresh-list" class="button button-quiet" type="button">Actualizar</button></div>
+          <div id="my-list" class="stack-list muted">Selecciona un perfil.</div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading"><div><p class="eyebrow">RETOMA TU HISTORIA</p><h2>Continuar viendo</h2></div><button id="refresh-progress" class="button button-quiet" type="button">Actualizar</button></div>
+          <div id="continue-list" class="stack-list muted">Selecciona un perfil.</div>
+        </section>
+
+        <section id="player-panel" class="panel panel-wide player-panel">
+          <div class="section-heading"><div><p class="eyebrow">REPRODUCCIÓN SIMULADA</p><h2 id="player-title">Selecciona un título</h2></div><span id="player-state" class="state-badge">Sin sesión</span></div>
+          <div class="player-track"><div id="player-progress" class="player-progress"></div></div>
+          <div class="player-meta"><span id="player-position">00:00</span><span id="player-duration">00:00</span></div>
+          <div class="player-controls"><button id="pause" class="button button-quiet" type="button" disabled>Pausar</button><button id="resume" class="button button-quiet" type="button" disabled>Reanudar</button><button id="advance" class="button button-quiet" type="button" disabled>Avanzar 30 s</button><button id="finish" class="button button-primary" type="button" disabled>Finalizar</button><button id="exit" class="button button-quiet" type="button" disabled>Salir</button></div>
+          <p class="muted small">La app registra un latido cada 10 segundos mientras está reproduciendo. Avanzar cambia la posición y no suma tiempo visto.</p>
+        </section>
+
+        <section class="panel panel-wide reports-note">
+          <div><p class="eyebrow">INFORMES · FRENTE DE INFORMES</p><h2>Ingresos y consumo</h2><p class="muted">Los endpoints de informes con fechas y exportación CSV aún no están conectados en esta rama. Esta parte requiere integrar el trabajo del frente responsable.</p></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="detail-dialog"><div class="dialog-content"><button id="detail-close" class="button button-quiet dialog-close" type="button">Cerrar</button><div id="detail-body"></div></div></dialog>
+  <footer><span>CineConecta · Proyecto académico</span><a href="/health" target="_blank" rel="noreferrer">Estado de servicios</a></footer>
+</body>
+</html>
