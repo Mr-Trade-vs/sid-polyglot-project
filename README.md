@@ -231,7 +231,7 @@ Después de registrar la cuenta:
 4. Reproduce un título, pausa, reanuda, avanza y sal antes de completar para probar “Continuar viendo”.
 5. Finaliza otra reproducción para ver cómo queda marcada como completada.
 
-La interfaz cubre estos flujos de cliente. Los informes con fechas y exportación CSV se deben probar cuando se integren sus endpoints e interfaz.
+La interfaz también incluye el acceso administrativo. Inicia sesión en la pestaña **Administrador** con `catalogo@cineconecta.example` y la contraseña que usaste al generar el hash del paso 4. Desde el panel puedes consultar los informes con rango de fechas y CSV, y administrar el catálogo MongoDB: registrar películas, series y documentales como borradores, editarlos, publicarlos y retirarlos sin borrarlos físicamente.
 
 ### Solución rápida de problemas
 
@@ -254,7 +254,7 @@ Usuarios incluidos en `src/sql/seed_data.sql` (no tienen contraseña habilitada 
 | Cliente | `concurrencia@example.test` | Prueba de dos contrataciones simultáneas |
 | Cliente | `rollback@example.test` | Prueba de fallo entre el pago y la suscripción |
 | Cliente | `nueva@example.test` | Cuenta sin suscripción, para el flujo completo |
-| Administrador | TODO frente 2 | Catálogo e informes |
+| Administrador | `catalogo@cineconecta.example` | Catálogo e informes (contraseña local definida al generar el hash de prueba) |
 
 ## Guion de la demo (sustentación)
 

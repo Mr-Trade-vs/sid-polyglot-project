@@ -51,6 +51,8 @@ Las cuentas de `src/sql/seed_data.sql` usan el marcador `!DISABLED_TEST_ACCOUNT!
 
 Después de registrarte, contrata un plan desde la interfaz y crea uno o más perfiles. El contenido de MongoDB se carga con `src/mongo/seed.js`; ajusta allí los ids de prueba para que correspondan a las cuentas, perfiles, suscripción y plan del seed Oracle, según la guía del README raíz. Para validar rechazo por suscripción vencida y máximo de perfiles, primero asigna hashes de contraseña a las cuentas fixture de Oracle de forma local y controlada; sus claves no vienen definidas en el repositorio.
 
+Para entrar al panel administrativo, selecciona **Administrador** e inicia sesión con `catalogo@cineconecta.example` y la contraseña que utilizaste al generar `CINECONECTA_TEST_ADMIN_HASH`. El panel permite consultar informes y gestionar documentos de la colección MongoDB `contents`. Los elementos nuevos se guardan como `draft`; desde la lista se pueden editar, publicar o retirar. Retirar cambia el estado a `retired`, no elimina el documento.
+
 Si aparece “Ruta no encontrada” al abrir `/`, comprueba que ejecutaste la app desde `src/app` con los archivos de `public/` presentes. Si la app no inicia o `/health` informa un motor como no disponible, verifica `.env`, el servicio MongoDB, el acceso de red y que el usuario Oracle pueda consultar las tablas requeridas.
 
 ## Acceso y permisos
@@ -61,7 +63,26 @@ Si aparece “Ruta no encontrada” al abrir `/`, comprueba que ejecutaste la ap
 - `GET /api/auth/me`: devuelve la identidad de la sesión después de volver a comprobarla en su base fuente.
 - `POST /api/auth/logout`: destruye la sesión.
 
-La interfaz web implementada consume los endpoints cliente de esta guía y se sirve desde `/`. El acceso administrativo ya dispone de autenticación, pero la interfaz de informes y sus endpoints de fechas/CSV deben integrarse con el frente responsable de informes.
+La interfaz web se sirve desde `/`. Los endpoints administrativos utilizan `requireAdmin`, que comprueba la sesión y vuelve a verificar en MongoDB que el usuario siga activo y tenga el rol `admin`.
+
+### Administración del catálogo e informes
+
+Todas estas rutas requieren una sesión administrativa:
+
+- `GET /api/admin/catalog`: lista el catálogo desde MongoDB.
+- `GET /api/admin/catalog/:contentId`: consulta un documento por ObjectId.
+- `POST /api/admin/catalog`: registra un documento en `contents` como borrador.
+- `PUT /api/admin/catalog/:contentId`: actualiza sus campos editables.
+- `PATCH /api/admin/catalog/:contentId/publish`: publica el contenido y registra `published_at`.
+- `PATCH /api/admin/catalog/:contentId/retire`: lo retira lógicamente y registra `retired_at`.
+- `GET /api/admin/reports/revenue?start_date=AAAA-MM-DD&end_date=AAAA-MM-DD`: informe de ingresos de Oracle.
+- `GET /api/admin/reports/revenue.csv?start_date=AAAA-MM-DD&end_date=AAAA-MM-DD`: descarga CSV de ingresos.
+- `GET /api/admin/reports/consumption?start_date=AAAA-MM-DD&end_date=AAAA-MM-DD`: informe de consumo combinado de MongoDB y Oracle.
+- `GET /api/admin/reports/consumption.csv?start_date=AAAA-MM-DD&end_date=AAAA-MM-DD`: descarga CSV de consumo.
+
+El cuerpo de `POST` y `PUT` sigue el esquema de `contents` definido en `src/mongo/collections.js`. Los campos comunes requeridos son `type`, `title`, `synopsis`, `release_year`, `genres`, `production_countries`, `audio_languages`, `subtitle_languages`, `age_rating` y `cover_url`. Películas requieren además `duration_sec`, `directors` y `cast`; documentales requieren `duration_sec`, `directors` y `topics`; series requieren `seasons`, cada una con `number`, `description` y episodios con `number`, `title`, `synopsis` y `duration_sec`. El backend genera `episode_id` como ObjectId cuando no se proporciona.
+
+Los rangos de fecha deben ser válidos y la fecha final se incluye completa. El contenido solo aparece en el catálogo de clientes cuando está en estado `published`.
 
 Las solicitudes usan JSON. Registro: `{ "full_name": "Nombre Apellido", "email": "persona@example.test", "password": "una-clave-de-10-o-mas" }`. Inicio de sesión: `{ "email": "persona@example.test", "password": "..." }`.
 
