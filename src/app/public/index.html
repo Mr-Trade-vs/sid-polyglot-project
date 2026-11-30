@@ -23,7 +23,7 @@
         <div class="hero-pills"><span>Catálogo MongoDB</span><span>Cuenta Oracle</span><span>Demo académica</span></div>
       </div>
       <div class="panel auth-panel">
-        <div class="tabs" role="tablist"><button class="tab active" data-auth-tab="login" type="button">Iniciar sesión</button><button class="tab" data-auth-tab="register" type="button">Crear cuenta</button></div>
+        <div class="tabs" role="tablist"><button class="tab active" data-auth-tab="login" type="button">Iniciar sesión</button><button class="tab" data-auth-tab="register" type="button">Crear cuenta</button><button class="tab" data-auth-tab="admin" type="button">Administrador</button></div>
         <form id="login-form" class="form-stack">
           <label>Correo<input name="email" type="email" autocomplete="email" required placeholder="tu-correo@example.test"></label>
           <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
@@ -35,12 +35,43 @@
           <label>Contraseña<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required placeholder="Al menos 10 caracteres"></label>
           <button class="button button-primary" type="submit">Crear cuenta y entrar</button>
         </form>
+        <form id="admin-login-form" class="form-stack hidden">
+          <label>Correo de administrador<input name="email" type="email" autocomplete="email" required></label>
+          <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button button-primary" type="submit">Entrar como administrador</button>
+        </form>
         <p class="muted small">Para probar, puedes registrar una cuenta con un correo ficticio. La cuenta se guarda en tu Oracle académico.</p>
       </div>
     </section>
 
     <section id="app-view" class="hidden">
       <div id="notice" class="notice hidden" role="status"></div>
+      <section id="admin-view" class="hidden">
+        <div class="welcome-row"><div><p class="eyebrow">PANEL ADMINISTRATIVO</p><h1>Informes</h1></div></div>
+        <div class="dashboard-grid">
+          <section class="panel panel-wide">
+            <div class="section-heading"><div><p class="eyebrow">ORACLE · PAGOS</p><h2>Ingresos por plan</h2></div></div>
+            <form id="revenue-form" class="report-controls">
+              <label>Fecha inicial<input name="start_date" type="date" required></label>
+              <label>Fecha final<input name="end_date" type="date" required></label>
+              <button class="button button-primary" type="submit">Consultar</button>
+              <button id="revenue-csv" class="button button-quiet" type="button">Exportar CSV</button>
+            </form>
+            <div class="table-wrap"><table><thead><tr><th>Plan</th><th>Suscripciones adquiridas</th><th>Total recaudado</th></tr></thead><tbody id="revenue-results"><tr><td colspan="3" class="muted">Selecciona un rango de fechas.</td></tr></tbody></table></div>
+          </section>
+          <section class="panel panel-wide">
+            <div class="section-heading"><div><p class="eyebrow">MONGODB · VISUALIZACIÓN</p><h2>Consumo por plan y tipo</h2></div></div>
+            <form id="consumption-form" class="report-controls">
+              <label>Fecha inicial<input name="start_date" type="date" required></label>
+              <label>Fecha final<input name="end_date" type="date" required></label>
+              <button class="button button-primary" type="submit">Consultar</button>
+              <button id="consumption-csv" class="button button-quiet" type="button">Exportar CSV</button>
+            </form>
+            <div class="table-wrap"><table><thead><tr><th>Plan</th><th>Tipo de contenido</th><th>Minutos visualizados</th><th>Perfiles distintos que iniciaron reproducciones</th></tr></thead><tbody id="consumption-results"><tr><td colspan="4" class="muted">Selecciona un rango de fechas.</td></tr></tbody></table></div>
+          </section>
+        </div>
+      </section>
+      <div id="client-view">
       <section class="welcome-row">
         <div><p class="eyebrow">CINECONECTA · DEMO</p><h1>Tu espacio</h1><p class="muted">Contrata un plan, elige un perfil y descubre qué ver.</p></div>
         <div class="profile-picker"><label for="profile-select">Perfil activo</label><select id="profile-select"><option value="">Crea o selecciona un perfil</option></select></div>
@@ -95,9 +126,7 @@
           <p class="muted small">La app registra un latido cada 10 segundos mientras está reproduciendo. Avanzar cambia la posición y no suma tiempo visto.</p>
         </section>
 
-        <section class="panel panel-wide reports-note">
-          <div><p class="eyebrow">INFORMES · FRENTE DE INFORMES</p><h2>Ingresos y consumo</h2><p class="muted">Los endpoints de informes con fechas y exportación CSV aún no están conectados en esta rama. Esta parte requiere integrar el trabajo del frente responsable.</p></div>
-        </section>
+      </div>
       </div>
     </section>
   </main>

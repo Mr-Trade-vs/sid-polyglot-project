@@ -81,6 +81,16 @@ async function onRegister(event) {
   } catch (error) { showAuthError(error); }
 }
 
+async function onAdminLogin(event) {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(event.currentTarget));
+  try {
+    const result = await api("/api/auth/admin/login", { method: "POST", body: JSON.stringify(values) });
+    state.user = result.user;
+    await loadDashboard();
+  } catch (error) { showAuthError(error); }
+}
+
 function showAuthError(error) {
   const box = $("#auth-view").querySelector(".auth-panel");
   let message = box.querySelector(".auth-error");
@@ -90,6 +100,13 @@ function showAuthError(error) {
 
 async function loadDashboard() {
   setAuthView(true);
+  if (state.user?.role === "admin") {
+    $("#admin-view").classList.remove("hidden");
+    $("#client-view").classList.add("hidden");
+    return;
+  }
+  $("#admin-view").classList.add("hidden");
+  $("#client-view").classList.remove("hidden");
   try {
     const [plans, subscriptions, profiles] = await Promise.all([
       api("/api/client/plans"), api("/api/client/subscriptions"), api("/api/client/profiles")
@@ -343,13 +360,16 @@ async function refreshAccount() { await loadDashboard(); showNotice("Datos de cu
 
 $("[data-auth-tab=login]").addEventListener("click", () => switchAuth("login"));
 $("[data-auth-tab=register]").addEventListener("click", () => switchAuth("register"));
+$("[data-auth-tab=admin]").addEventListener("click", () => switchAuth("admin"));
 function switchAuth(mode) {
   document.querySelectorAll("[data-auth-tab]").forEach((tab) => tab.classList.toggle("active", tab.dataset.authTab === mode));
   $("#login-form").classList.toggle("hidden", mode !== "login");
   $("#register-form").classList.toggle("hidden", mode !== "register");
+  $("#admin-login-form").classList.toggle("hidden", mode !== "admin");
 }
 $("#login-form").addEventListener("submit", onLogin);
 $("#register-form").addEventListener("submit", onRegister);
+$("#admin-login-form").addEventListener("submit", onAdminLogin);
 $("#logout").addEventListener("click", async () => {
   try { await api("/api/auth/logout", { method: "POST" }); } catch { /* still clear the local view */ }
   state.user = null; state.profile = null; state.currentSession = null;
@@ -407,6 +427,83 @@ $("#finish").addEventListener("click", () => playbackEvent("finish"));
 $("#exit").addEventListener("click", () => playbackEvent("exit"));
 $("#detail-close").addEventListener("click", () => $("#detail-dialog").close());
 $("#detail-dialog").addEventListener("click", (event) => { if (event.target === $("#detail-dialog")) $("#detail-dialog").close(); });
+
+function reportParams(form) {
+  const values = Object.fromEntries(new FormData(form));
+  return new URLSearchParams(values).toString();
+}
+
+async function loadRevenueReport(event) {
+  event?.preventDefault();
+  const form = $("#revenue-form");
+  const params = reportParams(form);
+  try {
+    const result = await api(`/api/admin/reports/revenue?${params}`);
+    const body = $("#revenue-results");
+    clearNode(body);
+    if (!result.rows.length) {
+      const row = el("tr");
+      const cell = el("td", "muted", "Sin suscripciones adquiridas en el período.");
+      cell.colSpan = 3;
+      row.append(cell);
+      body.append(row);
+      return;
+    }
+    for (const item of result.rows) {
+      const row = el("tr");
+      row.append(
+        el("td", "", item.plan_name),
+        el("td", "", String(item.subscription_count)),
+        el("td", "", Number(item.total_income).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 }))
+      );
+      body.append(row);
+    }
+  } catch (error) { showNotice(error.message, true); }
+}
+
+async function loadConsumptionReport(event) {
+  event?.preventDefault();
+  const form = $("#consumption-form");
+  const params = reportParams(form);
+  try {
+    const result = await api(`/api/admin/reports/consumption?${params}`);
+    const body = $("#consumption-results");
+    clearNode(body);
+    if (!result.rows.length) {
+      const row = el("tr");
+      const cell = el("td", "muted", "Sin consumo en el período.");
+      cell.colSpan = 4;
+      row.append(cell);
+      body.append(row);
+      return;
+    }
+    for (const item of result.rows) {
+      const row = el("tr");
+      row.append(
+        el("td", "", item.plan_name || `Plan ${item.plan_id}`),
+        el("td", "", item.content_type),
+        el("td", "", Number(item.watched_minutes).toLocaleString("es-CO", { maximumFractionDigits: 2 })),
+        el("td", "", String(item.profile_count))
+      );
+      body.append(row);
+    }
+  } catch (error) { showNotice(error.message, true); }
+}
+
+function downloadReport(url, form) {
+  const params = reportParams(form);
+  const anchor = document.createElement("a");
+  anchor.href = `${url}?${params}`;
+  anchor.download = "";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+$("#revenue-form").addEventListener("submit", loadRevenueReport);
+$("#consumption-form").addEventListener("submit", loadConsumptionReport);
+$("#revenue-csv").addEventListener("click", () => downloadReport("/api/admin/reports/revenue.csv", $("#revenue-form")));
+$("#consumption-csv").addEventListener("click", () => downloadReport("/api/admin/reports/consumption.csv", $("#consumption-form")));
 
 async function initialize() {
   await checkHealth();
