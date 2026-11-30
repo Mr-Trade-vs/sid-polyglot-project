@@ -103,6 +103,8 @@ async function loadDashboard() {
   if (state.user?.role === "admin") {
     $("#admin-view").classList.remove("hidden");
     $("#client-view").classList.add("hidden");
+    setContentFormMode(null);
+    await loadAdminCatalog();
     return;
   }
   $("#admin-view").classList.add("hidden");
@@ -500,10 +502,186 @@ function downloadReport(url, form) {
   anchor.remove();
 }
 
+function commaList(value) {
+  return value.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
+function jsonArrayField(form, fieldName, label) {
+  const value = form.elements[fieldName].value.trim();
+  if (!value) return [];
+  let parsed;
+  try { parsed = JSON.parse(value); }
+  catch { throw new Error(`${label} debe contener JSON válido.`); }
+  if (!Array.isArray(parsed)) throw new Error(`${label} debe ser una lista JSON.`);
+  return parsed;
+}
+
+function setContentTypeFields() {
+  const type = $("#admin-content-form").elements.type.value;
+  document.querySelectorAll("[data-content-fields]").forEach((section) => {
+    const active = section.dataset.contentFields === type;
+    section.classList.toggle("hidden", !active);
+    section.querySelectorAll("input,textarea,select").forEach((field) => {
+      field.disabled = !active;
+      field.required = active && ["duration_sec", "cast_json", "seasons_json"].includes(field.name);
+    });
+  });
+}
+
+function setContentFormMode(content) {
+  const form = $("#admin-content-form");
+  form.reset();
+  $("#admin-content-id").value = content?._id || "";
+  const values = content || {};
+  form.elements.type.value = values.type || "movie";
+  form.elements.title.value = values.title || "";
+  form.elements.release_year.value = values.release_year ?? "";
+  form.elements.age_rating.value = values.age_rating ?? "0";
+  form.elements.synopsis.value = values.synopsis || "";
+  form.elements.genres.value = (values.genres || []).join(", ");
+  form.elements.production_countries.value = (values.production_countries || []).join(", ");
+  form.elements.audio_languages.value = (values.audio_languages || []).join(", ");
+  form.elements.subtitle_languages.value = (values.subtitle_languages || []).join(", ");
+  form.elements.cover_url.value = values.cover_url || "";
+  form.querySelectorAll("[data-content-fields] [name=duration_sec]").forEach((field) => {
+    field.value = values.duration_sec ?? "";
+  });
+  const activeSection = form.querySelector(`[data-content-fields="${form.elements.type.value}"]`);
+  if (activeSection) {
+    const directors = activeSection.querySelector("[name=directors]");
+    if (directors) directors.value = (values.directors || []).join(", ");
+    const topics = activeSection.querySelector("[name=topics]");
+    if (topics) topics.value = (values.topics || []).join(", ");
+    const cast = activeSection.querySelector("[name=cast_json]");
+    if (cast) cast.value = JSON.stringify(values.cast || [], null, 2);
+    const seasons = activeSection.querySelector("[name=seasons_json]");
+    if (seasons) seasons.value = JSON.stringify(values.seasons || [], null, 2);
+  }
+  form.elements.interviewees_json.value = JSON.stringify(values.interviewees || [], null, 2);
+  form.elements.sources_json.value = JSON.stringify(values.sources || [], null, 2);
+  $("#content-form-title").textContent = content ? "Editar contenido" : "Registrar contenido";
+  $("#save-admin-content").textContent = content ? "Guardar cambios" : "Guardar como borrador";
+  $("#cancel-content-edit").classList.toggle("hidden", !content);
+  setContentTypeFields();
+  if (content) $("#admin-content-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function adminContentPayload(form) {
+  const type = form.elements.type.value;
+  const content = {
+    type,
+    title: form.elements.title.value,
+    synopsis: form.elements.synopsis.value,
+    release_year: Number(form.elements.release_year.value),
+    age_rating: Number(form.elements.age_rating.value),
+    genres: commaList(form.elements.genres.value),
+    production_countries: commaList(form.elements.production_countries.value),
+    audio_languages: commaList(form.elements.audio_languages.value),
+    subtitle_languages: commaList(form.elements.subtitle_languages.value),
+    cover_url: form.elements.cover_url.value,
+    interviewees: jsonArrayField(form, "interviewees_json", "Entrevistados"),
+    sources: jsonArrayField(form, "sources_json", "Fuentes")
+  };
+  const typeSection = form.querySelector(`[data-content-fields="${type}"]`);
+  if (type === "series") {
+    content.seasons = jsonArrayField(form, "seasons_json", "Temporadas y episodios");
+  } else {
+    content.duration_sec = Number(typeSection.querySelector("[name=duration_sec]").value);
+    content.directors = commaList(typeSection.querySelector("[name=directors]").value);
+    if (type === "movie") content.cast = jsonArrayField(form, "cast_json", "Reparto");
+    if (type === "documentary") content.topics = commaList(typeSection.querySelector("[name=topics]").value);
+  }
+  return content;
+}
+
+function contentTypeName(type) {
+  return { movie: "Película", series: "Serie", documentary: "Documental" }[type] || type;
+}
+
+function contentStatusName(status) {
+  return { draft: "Borrador", published: "Publicado", retired: "Retirado" }[status] || status;
+}
+
+async function loadAdminCatalog() {
+  const list = $("#admin-catalog-list");
+  try {
+    const result = await api("/api/admin/catalog");
+    clearNode(list);
+    list.classList.remove("muted");
+    if (!result.contents.length) {
+      list.classList.add("muted");
+      list.textContent = "Aún no hay contenidos en el catálogo.";
+      return;
+    }
+    for (const content of result.contents) {
+      const row = el("div", "list-row catalog-admin-row");
+      const info = el("div", "list-row-main");
+      info.append(
+        el("strong", "", content.title),
+        el("span", "", `${contentTypeName(content.type)} · ${contentStatusName(content.status)} · ${content.release_year}`)
+      );
+      const actions = el("div", "catalog-admin-actions");
+      actions.append(button("Editar", "button-quiet", () => setContentFormMode(content)));
+      if (content.status !== "published") {
+        actions.append(button("Publicar", "button-primary", () => changeContentStatus(content, "publish")));
+      }
+      if (content.status !== "retired") {
+        actions.append(button("Retirar", "button-quiet", () => changeContentStatus(content, "retire")));
+      }
+      row.append(info, actions);
+      list.append(row);
+    }
+  } catch (error) {
+    list.textContent = error.message;
+    showNotice(error.message, true);
+  }
+}
+
+async function changeContentStatus(content, action) {
+  try {
+    await api(`/api/admin/catalog/${encodeURIComponent(content._id)}/${action}`, { method: "PATCH" });
+    await loadAdminCatalog();
+    showNotice(`Contenido ${action === "publish" ? "publicado" : "retirado"}.`);
+  } catch (error) { showNotice(error.message, true); }
+}
+
+async function saveAdminContent(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const contentId = $("#admin-content-id").value;
+  const submit = $("#save-admin-content");
+  let content;
+  try {
+    content = adminContentPayload(form);
+  } catch (error) {
+    showNotice(error.message, true);
+    return;
+  }
+
+  submit.disabled = true;
+  try {
+    await api(contentId ? `/api/admin/catalog/${encodeURIComponent(contentId)}` : "/api/admin/catalog", {
+      method: contentId ? "PUT" : "POST",
+      body: JSON.stringify(content)
+    });
+    setContentFormMode(null);
+    await loadAdminCatalog();
+    showNotice(contentId ? "Contenido actualizado." : "Contenido guardado como borrador.");
+  } catch (error) {
+    showNotice(error.message, true);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
 $("#revenue-form").addEventListener("submit", loadRevenueReport);
 $("#consumption-form").addEventListener("submit", loadConsumptionReport);
 $("#revenue-csv").addEventListener("click", () => downloadReport("/api/admin/reports/revenue.csv", $("#revenue-form")));
 $("#consumption-csv").addEventListener("click", () => downloadReport("/api/admin/reports/consumption.csv", $("#consumption-form")));
+$("#refresh-admin-catalog").addEventListener("click", loadAdminCatalog);
+$("#admin-content-form").addEventListener("submit", saveAdminContent);
+$("#admin-content-form").elements.type.addEventListener("change", setContentTypeFields);
+$("#cancel-content-edit").addEventListener("click", () => setContentFormMode(null));
 
 async function initialize() {
   await checkHealth();

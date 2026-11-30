@@ -7,6 +7,7 @@ const authRoutes = require("./routes/auth");
 const clientRoutes = require("./routes/client");
 const catalogRoutes = require("./routes/catalog");
 const adminRoutes = require("./routes/admin");
+const adminCatalogRoutes = require("./routes/catalog-admin");
 const path = require("node:path");
 
 const app = express();
@@ -43,6 +44,7 @@ async function start() {
     app.use("/api/auth", authRoutes);
     app.use("/api/client", clientRoutes);
     app.use("/api/client", catalogRoutes);
+    app.use("/api/admin/catalog", adminCatalogRoutes);
     app.use("/api/admin", adminRoutes);
     app.use((_request, response) => response.status(404).json({ error: "Ruta no encontrada" }));
     app.use((error, _request, response, _next) => {
