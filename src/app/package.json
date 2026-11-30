@@ -1,0 +1,28 @@
+{
+  "name": "cineconecta-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicacion web de CineConecta con Oracle y MongoDB",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "argon2": "^0.45.2",
+    "bcryptjs": "^3.0.3",
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "mongodb": "^6.20.0",
+    "oracledb": "^6.9.0"
+  },
+  "allowScripts": {
+    "argon2@0.45.2": true
+  }
+}
