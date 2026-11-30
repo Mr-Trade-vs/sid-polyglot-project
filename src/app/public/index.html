@@ -70,6 +70,69 @@
             <div class="table-wrap"><table><thead><tr><th>Plan</th><th>Tipo de contenido</th><th>Minutos visualizados</th><th>Perfiles distintos que iniciaron reproducciones</th></tr></thead><tbody id="consumption-results"><tr><td colspan="4" class="muted">Selecciona un rango de fechas.</td></tr></tbody></table></div>
           </section>
         </div>
+        <section class="panel panel-wide admin-catalog-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">MONGODB · CONTENIDOS</p><h2>Administrar catálogo</h2></div>
+            <button id="refresh-admin-catalog" class="button button-quiet" type="button">Actualizar lista</button>
+          </div>
+          <div id="admin-catalog-list" class="stack-list muted">Cargando catálogo…</div>
+          <hr class="section-divider">
+          <div class="section-heading"><div><p class="eyebrow">GESTIÓN DE CONTENIDO</p><h2 id="content-form-title">Registrar contenido</h2></div></div>
+          <form id="admin-content-form" class="content-form">
+            <input id="admin-content-id" type="hidden">
+            <div class="content-form-grid">
+              <label>Tipo
+                <select name="type" required>
+                  <option value="movie">Película</option>
+                  <option value="series">Serie</option>
+                  <option value="documentary">Documental</option>
+                </select>
+              </label>
+              <label>Título<input name="title" required></label>
+              <label>Año de estreno<input name="release_year" type="number" min="1" step="1" required></label>
+              <label>Clasificación
+                <select name="age_rating" required>
+                  <option value="0">0+</option><option value="7">7+</option><option value="12">12+</option><option value="15">15+</option><option value="18">18+</option>
+                </select>
+              </label>
+              <label class="content-form-wide">Sinopsis<textarea name="synopsis" rows="3" required></textarea></label>
+              <label>Géneros (separados por coma)<input name="genres"></label>
+              <label>Países de producción (separados por coma)<input name="production_countries"></label>
+              <label>Idiomas de audio (separados por coma)<input name="audio_languages"></label>
+              <label>Idiomas de subtítulos (separados por coma)<input name="subtitle_languages"></label>
+              <label class="content-form-wide">URL de portada<input name="cover_url" type="url" required></label>
+              <div class="content-type-fields content-form-wide" data-content-fields="movie">
+                <div class="content-form-grid">
+                  <label>Duración (segundos)<input name="duration_sec" type="number" min="1" step="1"></label>
+                  <label>Dirección (separada por coma)<input name="directors"></label>
+                  <label class="content-form-wide">Reparto (JSON; campos: name, character)<textarea name="cast_json" rows="3" placeholder='[{"name":"Nombre","character":"Personaje"}]'></textarea></label>
+                </div>
+              </div>
+              <div class="content-type-fields content-form-wide" data-content-fields="documentary">
+                <div class="content-form-grid">
+                  <label>Duración (segundos)<input name="duration_sec" type="number" min="1" step="1"></label>
+                  <label>Dirección (separada por coma)<input name="directors"></label>
+                  <label class="content-form-wide">Temas (separados por coma)<input name="topics"></label>
+                </div>
+              </div>
+              <div class="content-type-fields content-form-wide" data-content-fields="series">
+                <label>Temporadas y episodios (JSON)<textarea name="seasons_json" rows="8" placeholder='[{"number":1,"description":"Temporada 1","episodes":[{"number":1,"title":"Episodio 1","synopsis":"Sinopsis","duration_sec":1800}]}]'></textarea></label>
+                <p class="muted small">El identificador de cada episodio se genera al crear la serie; al editar, conserva los identificadores existentes en el JSON.</p>
+              </div>
+            </div>
+            <details class="content-optional-fields">
+              <summary>Datos opcionales</summary>
+              <div class="content-form-grid">
+                <label class="content-form-wide">Entrevistados (JSON; campos: name, role)<textarea name="interviewees_json" rows="3" placeholder='[{"name":"Nombre","role":"Invitado"}]'></textarea></label>
+                <label class="content-form-wide">Fuentes (JSON; campos: name, kind)<textarea name="sources_json" rows="3" placeholder='[{"name":"Fuente","kind":"Archivo"}]'></textarea></label>
+              </div>
+            </details>
+            <div class="inline-controls">
+              <button id="save-admin-content" class="button button-primary" type="submit">Guardar como borrador</button>
+              <button id="cancel-content-edit" class="button button-quiet hidden" type="button">Cancelar edición</button>
+            </div>
+          </form>
+        </section>
       </section>
       <div id="client-view">
       <section class="welcome-row">
